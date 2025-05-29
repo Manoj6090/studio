@@ -18,6 +18,19 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      // Prevent 'async_hooks' from being bundled for the client
+      if (!config.resolve) {
+        config.resolve = {};
+      }
+      if (!config.resolve.fallback) {
+        config.resolve.fallback = {};
+      }
+      config.resolve.fallback.async_hooks = false;
+    }
+    return config;
+  },
 };
 
 export default nextConfig;
