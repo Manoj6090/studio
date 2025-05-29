@@ -1,6 +1,6 @@
 
 import type {NextConfig} from 'next';
-import path from 'path'; // Import the 'path' module
+// Removed: import path from 'path'; - No longer needed for this simplified fallback
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -23,10 +23,10 @@ const nextConfig: NextConfig = {
   webpack: (config, { isServer }) => {
     if (!isServer) {
       // Prevent 'async_hooks' from being bundled for the client
-      // by providing a fallback to an explicit stub file.
+      // by providing a fallback to `false`.
       config.resolve.fallback = {
         ...(config.resolve.fallback || {}), // Preserve other fallbacks if they exist
-        async_hooks: path.resolve(__dirname, 'src/lib/async-hooks-stub.js'),
+        async_hooks: false, // Explicitly set to false for client-side
       };
     }
     return config;
