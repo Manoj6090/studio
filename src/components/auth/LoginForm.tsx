@@ -32,8 +32,8 @@ export function LoginForm() {
           </div>
           <Input id="password" type="password" placeholder="••••••••" required suppressHydrationWarning />
         </div>
-        <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" suppressHydrationWarning>
-          Login
+        <Button asChild className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" suppressHydrationWarning>
+          <Link href="/dashboard">Login</Link>
         </Button>
       </CardContent>
       <CardFooter className="flex flex-col items-center space-y-4">
@@ -50,7 +50,7 @@ export function LoginForm() {
         </Button>
         <p className="text-sm text-muted-foreground">
           Don&apos;t have an account?{' '}
-          <Link href="#" className="font-medium text-primary hover:underline" prefetch={false}>
+          <Link href="/dashboard" className="font-medium text-primary hover:underline" prefetch={false}>
             Create Account
           </Link>
         </p>
