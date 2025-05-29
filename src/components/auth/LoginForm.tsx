@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -20,7 +21,7 @@ export function LoginForm() {
       <CardContent className="space-y-6">
         <div className="space-y-2">
           <Label htmlFor="email">Email or Phone</Label>
-          <Input id="email" type="text" placeholder="you@example.com" required />
+          <Input id="email" type="text" placeholder="you@example.com" required suppressHydrationWarning />
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -29,9 +30,9 @@ export function LoginForm() {
               Forgot password?
             </Link>
           </div>
-          <Input id="password" type="password" placeholder="••••••••" required />
+          <Input id="password" type="password" placeholder="••••••••" required suppressHydrationWarning />
         </div>
-        <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+        <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" suppressHydrationWarning>
           Login
         </Button>
       </CardContent>
