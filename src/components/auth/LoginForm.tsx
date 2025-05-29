@@ -45,7 +45,7 @@ export function LoginForm() {
             <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
           </div>
         </div>
-        <Button variant="outline" className="w-full" asChild>
+        <Button variant="outline" className="w-full" asChild suppressHydrationWarning>
           <Link href="/dashboard">Continue as Guest</Link>
         </Button>
         <p className="text-sm text-muted-foreground">
