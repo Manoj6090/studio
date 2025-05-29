@@ -1,10 +1,11 @@
+
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
-import {nextPlugin} from '@genkit-ai/next'; // Import nextPlugin
+import next from '@genkit-ai/next'; // Import as default
 
 export const ai = genkit({
   plugins: [
-    nextPlugin(), // Add nextPlugin to the plugins array
+    next(), // Use the default export
     googleAI()
   ],
   model: 'googleai/gemini-2.0-flash',
