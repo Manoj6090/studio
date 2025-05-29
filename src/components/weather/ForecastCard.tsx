@@ -1,38 +1,40 @@
+
 'use client';
 
-import { useState } from 'react';
 import type { ForecastDay } from '@/lib/weather-utils';
 import WeatherIconPicker from '@/components/icons/WeatherIconPicker';
-import { Card, CardContent } from '@/components/ui/card'; // Re-using Card for styling consistency on front/back
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import Image from 'next/image';
 
 interface ForecastCardProps {
   dayForecast: ForecastDay;
 }
 
 export function ForecastCard({ dayForecast }: ForecastCardProps) {
-  const [isFlipped, setIsFlipped] = useState(false);
-
   return (
-    <div 
-      className="flip-card w-32 h-48 flex-shrink-0 cursor-pointer" 
-      onClick={() => setIsFlipped(!isFlipped)}
-      onTouchStart={() => setIsFlipped(!isFlipped)} // Basic touch support
-    >
-      <div className={`flip-card-inner ${isFlipped ? 'flipped' : ''}`}>
-        <div className="flip-card-front">
-          <h3 className="text-lg font-semibold">{dayForecast.day}</h3>
-          <WeatherIconPicker iconName={dayForecast.icon} className="w-12 h-12 my-2 text-primary" />
-          <p className="text-sm">
-            {dayForecast.maxTemp}° / {dayForecast.minTemp}°C
+    <Card className="w-40 h-64 flex flex-col flex-shrink-0 shadow-md overflow-hidden">
+      <CardHeader className="p-3 flex-shrink-0 bg-card">
+        <div className="flex flex-col items-center text-center">
+          <WeatherIconPicker iconName={dayForecast.icon} className="w-10 h-10 text-primary" />
+          <p className="text-2xl font-bold mt-1">
+            {dayForecast.maxTemp}°
+            <span className="text-base font-normal text-muted-foreground">/{dayForecast.minTemp}°</span>
           </p>
+          <p className="text-xs text-muted-foreground capitalize">{dayForecast.conditionText}</p>
         </div>
-        <div className="flip-card-back text-xs">
-          <h4 className="font-semibold mb-1">{dayForecast.day} Details</h4>
-          <p><WeatherIconPicker iconName="wind" className="w-3 h-3 inline mr-1" /> Wind: {dayForecast.wind} km/h</p>
-          <p><WeatherIconPicker iconName="umbrella" className="w-3 h-3 inline mr-1" /> Rain: {dayForecast.rainChance}%</p>
-          <p><WeatherIconPicker iconName="humidity" className="w-3 h-3 inline mr-1" /> Humidity: {dayForecast.humidity}%</p>
-        </div>
+      </CardHeader>
+      <div className="flex-grow relative w-full">
+        <Image
+          src={dayForecast.landscapeUrl}
+          alt={`${dayForecast.conditionText} landscape`}
+          layout="fill"
+          objectFit="cover"
+          data-ai-hint={dayForecast.dataAiHint}
+        />
       </div>
-    </div>
+      <CardFooter className="p-2 flex-shrink-0 bg-accent text-accent-foreground rounded-b-lg">
+        <p className="text-sm font-medium w-full text-center">{dayForecast.day}</p>
+      </CardFooter>
+    </Card>
   );
 }

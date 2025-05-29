@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -10,6 +11,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 interface SearchOverlayProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSearchSubmit: (location: string) => void; // Callback to update location in parent
 }
 
 const MOCK_SUGGESTIONS = [
@@ -17,16 +19,18 @@ const MOCK_SUGGESTIONS = [
   "London, UK",
   "Paris, France",
   "Tokyo, Japan",
-  "Berlin, Germany"
+  "Berlin, Germany",
+  "San Francisco, CA",
+  "Sydney, AU",
+  "Moscow, RU"
 ];
 
-export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
+export function SearchOverlay({ open, onOpenChange, onSearchSubmit }: SearchOverlayProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>(MOCK_SUGGESTIONS);
 
   useEffect(() => {
-    // Load recent searches from localStorage
     const storedSearches = localStorage.getItem('weatherwise_recent_searches');
     if (storedSearches) {
       setRecentSearches(JSON.parse(storedSearches));
@@ -39,19 +43,21 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
         MOCK_SUGGESTIONS.filter(s => s.toLowerCase().includes(searchTerm.toLowerCase()))
       );
     } else {
-      setFilteredSuggestions(MOCK_SUGGESTIONS);
+      // Show recent searches or default suggestions if no search term
+      setFilteredSuggestions(recentSearches.length > 0 ? [] : MOCK_SUGGESTIONS.slice(0,5));
     }
-  }, [searchTerm]);
+  }, [searchTerm, recentSearches]);
 
   const handleSearch = (location: string) => {
-    // Add to recent searches
-    const updatedSearches = [location, ...recentSearches.filter(s => s !== location)].slice(0, 5);
+    if (!location.trim()) return;
+
+    const updatedSearches = [location, ...recentSearches.filter(s => s.toLowerCase() !== location.toLowerCase())].slice(0, 5);
     setRecentSearches(updatedSearches);
     localStorage.setItem('weatherwise_recent_searches', JSON.stringify(updatedSearches));
     
-    // Placeholder for actual search navigation/action
-    console.log(`Searching for: ${location}`);
-    onOpenChange(false); // Close overlay after search
+    onSearchSubmit(location); // Call parent callback
+    onOpenChange(false); // Close overlay
+    setSearchTerm(''); // Reset search term
   };
 
   return (
@@ -62,16 +68,20 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
           <DialogDescription>Find weather forecasts for any city.</DialogDescription>
         </DialogHeader>
         <div className="p-6 pt-0">
-          <div className="flex items-center space-x-2 mb-4">
-            <Search className="h-5 w-5 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="E.g., 'San Francisco' or zip code"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1"
-            />
-          </div>
+          <form onSubmit={(e) => { e.preventDefault(); handleSearch(searchTerm); }}>
+            <div className="flex items-center space-x-2 mb-4">
+              <Search className="h-5 w-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="E.g., 'San Francisco' or zip code"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="flex-1"
+                aria-label="Search location input"
+              />
+               <Button type="submit" variant="outline" size="sm" disabled={!searchTerm.trim()}>Search</Button>
+            </div>
+          </form>
 
           <ScrollArea className="h-[300px]">
             {searchTerm && filteredSuggestions.length > 0 && (
@@ -89,7 +99,7 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
               </div>
             )}
             
-            {recentSearches.length > 0 && (
+            {!searchTerm && recentSearches.length > 0 && (
                <div>
                 <h3 className="text-sm font-medium text-muted-foreground mb-2">Recent Searches</h3>
                 <ul className="space-y-1">
@@ -105,6 +115,9 @@ export function SearchOverlay({ open, onOpenChange }: SearchOverlayProps) {
             )}
              {!searchTerm && recentSearches.length === 0 && filteredSuggestions.length === 0 &&(
                 <p className="text-sm text-muted-foreground text-center py-4">No recent searches. Start typing to find a location.</p>
+             )}
+             {searchTerm && filteredSuggestions.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">No suggestions found for &quot;{searchTerm}&quot;.</p>
              )}
           </ScrollArea>
         </div>
