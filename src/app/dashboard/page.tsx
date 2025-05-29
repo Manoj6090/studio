@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CurrentWeatherCard } from '@/components/weather/CurrentWeatherCard';
 import { AiSummary } from '@/components/weather/AiSummary';
 import { ForecastList } from '@/components/weather/ForecastList';
@@ -11,82 +12,84 @@ import { fetchCurrentWeather, fetchForecast } from '@/services/weather-service';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
+// Wrapper component to handle useSearchParams, as DashboardPage itself cannot be in Suspense directly
+function DashboardPageContent() {
+  const searchParams = useSearchParams();
+  const queryLocation = searchParams.get('location');
 
-export default function DashboardPage() {
-  const [location, setLocation] = useState<string>("London, UK"); // Default location
+  const [currentLocation, setCurrentLocation] = useState<string>(queryLocation || "London, UK");
   const [currentWeather, setCurrentWeather] = useState<CurrentWeather | null>(null);
   const [forecast, setForecast] = useState<ForecastDay[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Update currentLocation when queryLocation changes
+  useEffect(() => {
+    const newLocation = queryLocation || "London, UK";
+    if (newLocation !== currentLocation) {
+      setCurrentLocation(newLocation);
+    }
+  }, [queryLocation, currentLocation]);
+
   const fetchWeatherData = useCallback(async (loc: string) => {
+    if (!loc) return; // Don't fetch if location is empty
+
+    console.log(`Fetching weather data for: ${loc}`);
     setLoading(true);
     setError(null);
-    setCurrentWeather(null);
-    setForecast([]);
-
-    const apiKey = process.env.NEXT_PUBLIC_OPENWEATHERMAP_API_KEY;
-    // Note: Accessing process.env directly like this won't work on the client for keys not prefixed with NEXT_PUBLIC_
-    // The API key should be handled by the server-side service or an API route if not using NEXT_PUBLIC_ prefix.
-    // For this client-side fetch approach, we'd ideally use an API route to hide the key.
-    // However, the service `weather-service.ts` is marked 'use server', so it will use the server-side env var.
+    // Optimistically clear old data or show stale data until new arrives
+    // setCurrentWeather(null); 
+    // setForecast([]);
 
     try {
-      const current = await fetchCurrentWeather(loc);
-      const forecastData = await fetchForecast(loc);
+      const [current, forecastData] = await Promise.all([
+        fetchCurrentWeather(loc),
+        fetchForecast(loc)
+      ]);
 
       if (current) {
         setCurrentWeather(current);
       } else {
-        setError(`Could not fetch current weather for ${loc}.`);
+        setError(prev => prev ? `${prev} Could not fetch current weather.` : `Could not fetch current weather for ${loc}.`);
         setCurrentWeather(mockCurrentWeather); // Fallback to mock
       }
 
       if (forecastData && forecastData.length > 0) {
         setForecast(forecastData);
       } else {
-        // Don't set error if current weather succeeded but forecast failed, just use mock
-        if (!current) setError(prev => prev ? `${prev} Also, c` : `C` + `ould not fetch forecast for ${loc}.`);
+        setError(prev => prev ? `${prev} Could not fetch forecast.` : `Could not fetch forecast for ${loc}.`);
         setForecast(mockForecast); // Fallback to mock
+      }
+
+      if (!current && (!forecastData || forecastData.length === 0)) {
+         setError(`Failed to fetch any weather data for ${loc}. Displaying sample data.`);
       }
 
     } catch (err) {
       console.error("Error fetching weather data:", err);
-      setError("Failed to fetch weather data. Displaying sample data.");
-      setCurrentWeather(mockCurrentWeather); // Fallback to mock
-      setForecast(mockForecast); // Fallback to mock
+      setError(`Failed to fetch weather data for ${loc}. Displaying sample data.`);
+      setCurrentWeather(mockCurrentWeather);
+      setForecast(mockForecast);
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (location) {
-      fetchWeatherData(location);
-    }
-  }, [location, fetchWeatherData]);
-
-  // The SearchOverlay will call this function to update the location
-  // This function will be passed as a prop to AppHeader, then to SearchOverlay
-  // For now, we'll assume AppHeader is updated to accept and pass onSearchLocation
-  // and SearchOverlay is updated to call it.
-  // Let's keep AppHeader modification for a follow-up if needed.
-  // For now, we'll manage location state here and pass it down.
-  // `handleSearch` in `SearchOverlay` should be updated to call `onSearchLocation(newLocation)`.
-  // And `AppHeader` would need to pass `onSearchLocation` to `SearchOverlay`.
-  // For this iteration, we are focused on getting data for the default location.
-  // The search functionality requires prop drilling or a state management solution.
+    fetchWeatherData(currentLocation);
+  }, [currentLocation, fetchWeatherData]);
 
   const effectiveCurrentWeather = currentWeather || mockCurrentWeather;
   const effectiveForecast = forecast.length > 0 ? forecast : mockForecast;
-  const backgroundCondition = effectiveCurrentWeather.condition || "clear";
+  // Use condition from actual fetched data if available, otherwise from mock
+  const backgroundCondition = (currentWeather?.condition || mockCurrentWeather.condition || "clear").toLowerCase();
 
 
-  if (loading) {
+  if (loading && !currentWeather && forecast.length === 0) { // Only show full page loader on initial load or if data is truly empty
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        <p className="mt-4 text-lg text-foreground">Fetching latest weather data...</p>
+        <p className="mt-4 text-lg text-foreground">Fetching latest weather data for {currentLocation}...</p>
       </div>
     );
   }
@@ -109,19 +112,41 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         )}
+        
+        {/* Show loader inline if refreshing data */}
+        {loading && (currentWeather || forecast.length > 0) && (
+          <div className="flex items-center justify-center p-4 my-4 bg-card/50 rounded-lg shadow">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="ml-2 text-foreground">Refreshing weather data for {currentLocation}...</p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
           <div className="md:col-span-1">
             {effectiveCurrentWeather && <CurrentWeatherCard weather={effectiveCurrentWeather} />}
           </div>
           <div className="md:col-span-2">
-            {effectiveCurrentWeather && effectiveForecast && (
+            {effectiveCurrentWeather && effectiveForecast.length > 0 && (
               <AiSummary currentWeather={effectiveCurrentWeather} forecast={effectiveForecast} />
             )}
           </div>
         </div>
-        {effectiveForecast && <ForecastList forecasts={effectiveForecast} />}
+        {effectiveForecast.length > 0 && <ForecastList forecasts={effectiveForecast} />}
       </div>
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  // Suspense boundary is needed because DashboardPageContent uses useSearchParams
+  return (
+    <Suspense fallback={
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="mt-4 text-lg text-foreground">Loading dashboard...</p>
+      </div>
+    }>
+      <DashboardPageContent />
+    </Suspense>
   );
 }
