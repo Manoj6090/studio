@@ -1,4 +1,4 @@
-// use server'
+'use server';
 
 /**
  * @fileOverview Generates a concise and engaging AI-generated summary of the current weather conditions and forecast.

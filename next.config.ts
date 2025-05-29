@@ -1,6 +1,5 @@
 
 import type {NextConfig} from 'next';
-// Removed: import path from 'path'; - No longer needed for this simplified fallback
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -22,12 +21,21 @@ const nextConfig: NextConfig = {
   },
   webpack: (config, { isServer }) => {
     if (!isServer) {
-      // Prevent 'async_hooks' from being bundled for the client
-      // by providing a fallback to `false`.
-      config.resolve.fallback = {
-        ...(config.resolve.fallback || {}), // Preserve other fallbacks if they exist
-        async_hooks: false, // Explicitly set to false for client-side
-      };
+      // Initialize resolve and alias if they don't exist
+      if (!config.resolve) {
+        config.resolve = {};
+      }
+      if (!config.resolve.alias) {
+        config.resolve.alias = {};
+      }
+      // Alias the problematic OpenTelemetry module to false for the client
+      config.resolve.alias['@opentelemetry/context-async-hooks'] = false;
+
+      // Ensure async_hooks itself is also stubbed out
+      if (!config.resolve.fallback) {
+        config.resolve.fallback = {};
+      }
+      config.resolve.fallback.async_hooks = false;
     }
     return config;
   },
