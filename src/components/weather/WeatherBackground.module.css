@@ -95,8 +95,7 @@
 
 .cloud {
   position: absolute;
-  /* Using a placeholder that looks more like a soft cloud shape */
-  background-image: url('https://placehold.co/200x100/FFFFFF/FFFFFF.png?text=+&font=lato');
+  background-image: url('https://placehold.co/200x100/FFFFFF/FFFFFF.png');
   background-repeat: no-repeat;
   background-size: contain;
   width: 200px; /* Default width */
@@ -104,6 +103,7 @@
   opacity: 0.2; /* Soften clouds */
   animation: moveClouds 60s linear infinite;
   filter: brightness(1.2) contrast(0.9) blur(2px); /* Soften and brighten */
+  border-radius: 50%; /* Make clouds oval/rounded */
 }
 
 .cloud1 {
@@ -137,7 +137,7 @@
   }
   100% {
     /* Ensure clouds fully traverse the screen and go off */
-    transform: translateX(calc(100vw + 400px)) scale(var(--cloud-scale, 1)); 
+    transform: translateX(calc(100vw + 400px)) scale(var(--cloud-scale, 1));
   }
 }
 
