@@ -25,8 +25,12 @@ function DashboardPageContent() {
 
   useEffect(() => {
     const newLocation = queryLocation || "London, UK";
-    if (newLocation !== currentLocation) {
+    // Only update if queryLocation actually changed and is different from current
+    if (queryLocation && newLocation !== currentLocation) {
       setCurrentLocation(newLocation);
+    } else if (!queryLocation && currentLocation !== "London, UK") {
+      // Handle case where query param is removed, reset to default
+      setCurrentLocation("London, UK");
     }
   }, [queryLocation, currentLocation]);
 
@@ -35,7 +39,7 @@ function DashboardPageContent() {
 
     console.log(`Fetching weather data for: ${loc}`);
     setLoading(true);
-    setError(null); // Reset error at the beginning of a new fetch sequence
+    setError(null); 
 
     try {
       const [current, forecastData] = await Promise.all([
@@ -64,7 +68,7 @@ function DashboardPageContent() {
       if (errorMessages.length > 0) {
          setError(`${errorMessages.join(' ')} Displaying sample data as a fallback.`);
       } else {
-        setError(null); // Clear errors if both successful
+        setError(null); 
       }
 
     } catch (err) {
@@ -75,7 +79,7 @@ function DashboardPageContent() {
     } finally {
       setLoading(false);
     }
-  }, [setCurrentWeather, setForecast, setLoading, setError]); // Added state setters to dependency array
+  }, [setCurrentWeather, setForecast, setLoading, setError]); 
 
   useEffect(() => {
     fetchWeatherData(currentLocation);
@@ -83,6 +87,7 @@ function DashboardPageContent() {
 
   const effectiveCurrentWeather = currentWeather || mockCurrentWeather;
   const effectiveForecast = forecast.length > 0 ? forecast : mockForecast;
+  // Use the main weather condition (e.g., "Rain", "Clouds") for background
   const backgroundCondition = (currentWeather?.condition || mockCurrentWeather.condition || "clear").toLowerCase();
 
 
@@ -100,21 +105,21 @@ function DashboardPageContent() {
       <WeatherBackground condition={backgroundCondition} />
       <div className="container mx-auto px-4 py-8 relative z-10 space-y-8">
         {error && (
-           <Card className="bg-destructive/10 border-destructive text-destructive-foreground">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5" />
+           <Card className="bg-destructive/15 border-destructive text-destructive-foreground shadow-md">
+            <CardHeader className="flex flex-row items-center space-x-2 pb-2 pt-3">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              <CardTitle className="text-lg">
                 Weather Data Error
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p>{error}</p>
+            <CardContent className="pb-3">
+              <p className="text-sm">{error}</p>
             </CardContent>
           </Card>
         )}
         
         {loading && (currentWeather || forecast.length > 0) && (
-          <div className="flex items-center justify-center p-4 my-4 bg-card/50 rounded-lg shadow">
+          <div className="flex items-center justify-center p-4 my-4 bg-card/70 backdrop-blur-sm rounded-lg shadow">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <p className="ml-2 text-foreground">Refreshing weather data for {currentLocation}...</p>
           </div>

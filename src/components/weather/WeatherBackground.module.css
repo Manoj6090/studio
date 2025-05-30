@@ -1,3 +1,4 @@
+
 .weatherBackground {
   position: fixed;
   top: 0;
@@ -17,9 +18,9 @@
 
 .rainDrop {
   width: 2px;
-  height: 10px;
+  height: 15px; /* Made drops slightly longer */
   animation: fall linear infinite;
-  background: linear-gradient(to bottom, hsl(var(--primary) / 0.1), hsl(var(--primary) / 0.8));
+  background: linear-gradient(to bottom, hsl(var(--primary) / 0.1), hsl(var(--primary) / 0.9)); /* Made trail more visible */
 }
 
 .snowFlake {
@@ -32,23 +33,45 @@
 }
 
 @keyframes fall {
+  0% {
+    transform: translateY(-10vh); /* Start above screen */
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
   to {
-    transform: translateY(100vh);
+    transform: translateY(110vh); /* Fall past screen */
+    opacity: 0;
   }
 }
 
 @keyframes fallSnow {
+   0% {
+    transform: translateY(-10vh) translateX(var(--initial-x-snow, 0px));
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
   to {
-    transform: translateY(100vh);
+    transform: translateY(110vh) translateX(var(--initial-x-snow, 0px));
+    opacity: 0;
   }
 }
 
 @keyframes swaySnow {
   from {
-    transform: translateX(-5px) translateY(var(--translate-y, 0));
+    transform: translateX(calc(var(--initial-x-snow, 0px) - 10px)) translateY(var(--translate-y, 0));
   }
   to {
-    transform: translateX(5px) translateY(var(--translate-y, 0));
+    transform: translateX(calc(var(--initial-x-snow, 0px) + 10px)) translateY(var(--translate-y, 0));
   }
 }
 
@@ -72,36 +95,39 @@
 
 .cloud {
   position: absolute;
-  background-image: url('https://placehold.co/200x100/FFFFFF/FFFFFF.png?text=+'); /* Placeholder for a cloud shape */
+  /* Using a placeholder that looks more like a soft cloud shape */
+  background-image: url('https://placehold.co/200x100/FFFFFF/FFFFFF.png?text=+&font=lato');
   background-repeat: no-repeat;
   background-size: contain;
-  width: 200px;
-  height: 100px;
-  opacity: 0.3;
+  width: 200px; /* Default width */
+  height: 100px; /* Default height */
+  opacity: 0.2; /* Soften clouds */
   animation: moveClouds 60s linear infinite;
-  filter: brightness(1.2) contrast(1.1); /* Make clouds slightly lighter */
+  filter: brightness(1.2) contrast(0.9) blur(2px); /* Soften and brighten */
 }
 
 .cloud1 {
   top: 10%;
-  left: -200px; /* Start off-screen */
-  animation-duration: 50s; /* Slower */
+  left: -250px; /* Start further off-screen */
+  animation-duration: 70s; /* Slower */
+  transform: scale(1.2); /* Larger cloud */
+  opacity: 0.25;
 }
 
 .cloud2 {
   top: 30%;
-  left: -300px; /* Start further off-screen */
-  animation-duration: 70s; /* Even slower */
-  opacity: 0.2;
-  transform: scale(0.8);
+  left: -350px; /* Start even further off-screen */
+  animation-duration: 90s; /* Even slower */
+  opacity: 0.15;
+  transform: scale(0.9); /* Smaller cloud */
 }
 
 .cloud3 {
-  top: 50%;
-  left: -150px;
-  animation-duration: 40s; /* Faster */
-  opacity: 0.25;
-  transform: scale(1.2);
+  top: 55%;
+  left: -200px;
+  animation-duration: 50s; /* Medium speed */
+  opacity: 0.2;
+  transform: scale(1.1);
 }
 
 
@@ -110,6 +136,7 @@
     transform: translateX(0) scale(var(--cloud-scale, 1));
   }
   100% {
-    transform: translateX(calc(100vw + 400px)) scale(var(--cloud-scale, 1)); /* Move across screen and off */
+    /* Ensure clouds fully traverse the screen and go off */
+    transform: translateX(calc(100vw + 400px)) scale(var(--cloud-scale, 1)); 
   }
 }
