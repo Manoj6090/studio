@@ -32,13 +32,14 @@ const WeatherBackground: React.FC<WeatherBackgroundProps> = ({ condition }) => {
     ));
   };
 
+  const isRainy = currentCondition.includes('rain') || currentCondition.includes('drizzle') || currentCondition.includes('thunderstorm');
+
   return (
     <div className={styles.weatherBackground}>
-      {/* Ensure the condition string matches exactly e.g. "rain" not "rainy" */}
-      {currentCondition === 'rain' && renderParticles(50, styles.rainDrop)}
+      {isRainy && renderParticles(50, styles.rainDrop)}
       {currentCondition === 'snow' && renderParticles(50, styles.snowFlake)}
       {currentCondition === 'clear' && <div className={styles.sunRay} />}
-      {(currentCondition === 'clouds' || currentCondition === 'partly cloudy' || currentCondition.includes('cloud')) && (
+      {(currentCondition === 'clouds' || currentCondition === 'partly cloudy' || currentCondition.includes('cloud')) && !isRainy && ( // Ensure clouds don't show if it's also rainy
         <>
           <div className={`${styles.cloud} ${styles.cloud1}`} data-ai-hint="cloud" />
           <div className={`${styles.cloud} ${styles.cloud2}`} data-ai-hint="cloud" />

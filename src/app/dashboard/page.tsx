@@ -17,20 +17,20 @@ function DashboardPageContent() {
   const searchParams = useSearchParams();
   const queryLocation = searchParams.get('location');
 
-  const [currentLocation, setCurrentLocation] = useState<string>(queryLocation || "London, UK");
+  const [currentLocation, setCurrentLocation] = useState<string>(queryLocation || "Delhi, India");
   const [currentWeather, setCurrentWeather] = useState<CurrentWeather | null>(null);
   const [forecast, setForecast] = useState<ForecastDay[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const newLocation = queryLocation || "London, UK";
+    const newLocation = queryLocation || "Delhi, India";
     // Only update if queryLocation actually changed and is different from current
     if (queryLocation && newLocation !== currentLocation) {
       setCurrentLocation(newLocation);
-    } else if (!queryLocation && currentLocation !== "London, UK") {
+    } else if (!queryLocation && currentLocation !== "Delhi, India") {
       // Handle case where query param is removed, reset to default
-      setCurrentLocation("London, UK");
+      setCurrentLocation("Delhi, India");
     }
   }, [queryLocation, currentLocation]);
 
