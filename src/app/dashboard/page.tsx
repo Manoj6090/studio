@@ -23,7 +23,6 @@ function DashboardPageContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Update currentLocation when queryLocation changes
   useEffect(() => {
     const newLocation = queryLocation || "London, UK";
     if (newLocation !== currentLocation) {
@@ -32,14 +31,11 @@ function DashboardPageContent() {
   }, [queryLocation, currentLocation]);
 
   const fetchWeatherData = useCallback(async (loc: string) => {
-    if (!loc) return; // Don't fetch if location is empty
+    if (!loc) return;
 
     console.log(`Fetching weather data for: ${loc}`);
     setLoading(true);
-    setError(null);
-    // Optimistically clear old data or show stale data until new arrives
-    // setCurrentWeather(null); 
-    // setForecast([]);
+    setError(null); // Reset error at the beginning of a new fetch sequence
 
     try {
       const [current, forecastData] = await Promise.all([
@@ -47,22 +43,28 @@ function DashboardPageContent() {
         fetchForecast(loc)
       ]);
 
+      let currentErrorMessage: string | null = null;
+      let forecastErrorMessage: string | null = null;
+
       if (current) {
         setCurrentWeather(current);
       } else {
-        setError(prev => prev ? `${prev} Could not fetch current weather.` : `Could not fetch current weather for ${loc}.`);
-        setCurrentWeather(mockCurrentWeather); // Fallback to mock
+        currentErrorMessage = `Could not fetch current weather for ${loc}.`;
+        setCurrentWeather(mockCurrentWeather); 
       }
 
       if (forecastData && forecastData.length > 0) {
         setForecast(forecastData);
       } else {
-        setError(prev => prev ? `${prev} Could not fetch forecast.` : `Could not fetch forecast for ${loc}.`);
-        setForecast(mockForecast); // Fallback to mock
+        forecastErrorMessage = `Could not fetch forecast for ${loc}.`;
+        setForecast(mockForecast); 
       }
 
-      if (!current && (!forecastData || forecastData.length === 0)) {
-         setError(`Failed to fetch any weather data for ${loc}. Displaying sample data.`);
+      const errorMessages = [currentErrorMessage, forecastErrorMessage].filter(Boolean);
+      if (errorMessages.length > 0) {
+         setError(`${errorMessages.join(' ')} Displaying sample data as a fallback.`);
+      } else {
+        setError(null); // Clear errors if both successful
       }
 
     } catch (err) {
@@ -73,7 +75,7 @@ function DashboardPageContent() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setCurrentWeather, setForecast, setLoading, setError]); // Added state setters to dependency array
 
   useEffect(() => {
     fetchWeatherData(currentLocation);
@@ -81,11 +83,10 @@ function DashboardPageContent() {
 
   const effectiveCurrentWeather = currentWeather || mockCurrentWeather;
   const effectiveForecast = forecast.length > 0 ? forecast : mockForecast;
-  // Use condition from actual fetched data if available, otherwise from mock
   const backgroundCondition = (currentWeather?.condition || mockCurrentWeather.condition || "clear").toLowerCase();
 
 
-  if (loading && !currentWeather && forecast.length === 0) { // Only show full page loader on initial load or if data is truly empty
+  if (loading && !currentWeather && forecast.length === 0) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -108,12 +109,10 @@ function DashboardPageContent() {
             </CardHeader>
             <CardContent>
               <p>{error}</p>
-              <p className="text-sm mt-1">Displaying sample data as a fallback.</p>
             </CardContent>
           </Card>
         )}
         
-        {/* Show loader inline if refreshing data */}
         {loading && (currentWeather || forecast.length > 0) && (
           <div className="flex items-center justify-center p-4 my-4 bg-card/50 rounded-lg shadow">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -138,7 +137,6 @@ function DashboardPageContent() {
 }
 
 export default function DashboardPage() {
-  // Suspense boundary is needed because DashboardPageContent uses useSearchParams
   return (
     <Suspense fallback={
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">

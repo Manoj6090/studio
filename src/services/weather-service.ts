@@ -6,7 +6,7 @@ import { mapOpenWeatherIconToLucide } from '@/lib/weather-utils';
 
 const OPENWEATHERMAP_API_KEY = process.env.OPENWEATHERMAP_API_KEY;
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
-const GEO_URL = 'http://api.openweathermap.org/geo/1.0';
+const GEO_URL = 'https://api.openweathermap.org/geo/1.0'; // Changed to https
 
 interface OpenWeatherCurrentResponse {
   coord: { lon: number; lat: number };
@@ -85,13 +85,14 @@ interface GeoDirectResponse {
 async function getCoordinates(locationQuery: string): Promise<{ lat: number; lon: number; name: string; country: string } | null> {
   if (!OPENWEATHERMAP_API_KEY) {
     console.error('OpenWeatherMap API key is not set in .env file.');
-    // Consider throwing an error or returning a specific status
     return null;
   }
   try {
     const response = await fetch(`${GEO_URL}/direct?q=${encodeURIComponent(locationQuery)}&limit=1&appid=${OPENWEATHERMAP_API_KEY}`);
     if (!response.ok) {
       console.error(`Geocoding API error for "${locationQuery}": ${response.status} ${response.statusText}`);
+      const errorBody = await response.text();
+      console.error('Geocoding error body:', errorBody);
       return null;
     }
     const data: GeoDirectResponse[] = await response.json();
@@ -125,25 +126,28 @@ export async function fetchCurrentWeather(locationQuery: string): Promise<Curren
         apiResponse = await response.json();
       } else {
         console.error(`Current weather API error for ${effectiveLocationName} (coords): ${response.status} ${response.statusText}`);
+        const errorBody = await response.text();
+        console.error('Current weather error body (coords):', errorBody);
       }
     } catch (error) {
       console.error(`Error fetching current weather by coords for ${effectiveLocationName}:`, error);
     }
   }
 
-  // Fallback to city name search if coords search failed or coords not found
   if (!apiResponse) {
     console.warn(`Falling back to city name search for current weather: "${locationQuery}"`);
-    effectiveLocationName = locationQuery; // Use original query for name search
+    effectiveLocationName = locationQuery; 
     try {
       const response = await fetch(`${BASE_URL}/weather?q=${encodeURIComponent(locationQuery)}&appid=${OPENWEATHERMAP_API_KEY}&units=metric`);
       if (response.ok) {
         apiResponse = await response.json();
-        effectiveLocationName = `${apiResponse.name}, ${apiResponse.sys.country}`; // Update location name from response
+        effectiveLocationName = `${apiResponse.name}, ${apiResponse.sys.country}`; 
       } else {
         if (response.status === 404) console.error(`Location "${locationQuery}" not found by name.`);
         else console.error(`Current weather API error for "${locationQuery}" (name): ${response.status} ${response.statusText}`);
-        return null; // Critical failure if name search also fails
+        const errorBody = await response.text();
+        console.error('Current weather error body (name):', errorBody);
+        return null; 
       }
     } catch (error) {
       console.error(`Error fetching current weather by name for "${locationQuery}":`, error);
@@ -153,18 +157,13 @@ export async function fetchCurrentWeather(locationQuery: string): Promise<Curren
   
   if (!apiResponse) return null;
 
-  // Calculate rain chance: if rain data for last hour is present, high chance. Otherwise, use cloudiness.
-  // OpenWeatherMap free tier 'pop' (probability of precipitation) is only in forecast, not current.
-  // For current weather, we can infer. If `apiResponse.rain?.['1h']` > 0, it's raining.
-  // Otherwise, `apiResponse.clouds.all` (cloudiness %) can be a proxy.
-  // This is a simplification. For more accuracy, forecast `pop` is better.
   let rainChance = 0;
   if (apiResponse.rain && apiResponse.rain['1h'] && apiResponse.rain['1h'] > 0) {
-    rainChance = 100; // It's currently raining
+    rainChance = 100; 
   } else if (apiResponse.weather[0]?.main === 'Rain' || apiResponse.weather[0]?.main === 'Drizzle' || apiResponse.weather[0]?.main === 'Thunderstorm') {
-     rainChance = apiResponse.clouds?.all || 50; // If condition is rain/drizzle, use cloudiness or a default highish value
+     rainChance = apiResponse.clouds?.all || 50; 
   } else {
-    rainChance = Math.round((apiResponse.clouds?.all || 0) * 0.5); // Crude: 50% of cloudiness as rain chance
+    rainChance = Math.round((apiResponse.clouds?.all || 0) * 0.5); 
   }
 
 
@@ -173,7 +172,7 @@ export async function fetchCurrentWeather(locationQuery: string): Promise<Curren
     condition: apiResponse.weather[0]?.main || 'N/A',
     description: apiResponse.weather[0]?.description || 'N/A',
     feelsLike: Math.round(apiResponse.main.feels_like),
-    windSpeed: Math.round(apiResponse.wind.speed * 3.6), // m/s to km/h
+    windSpeed: Math.round(apiResponse.wind.speed * 3.6), 
     humidity: apiResponse.main.humidity,
     rainChance: rainChance,
     icon: mapOpenWeatherIconToLucide(apiResponse.weather[0]?.icon),
@@ -189,22 +188,23 @@ export async function fetchForecast(locationQuery: string): Promise<ForecastDay[
   const coords = await getCoordinates(locationQuery);
   if (!coords) {
     console.warn(`Could not find coordinates for "${locationQuery}" for forecast.`);
-    return []; // Forecast requires coordinates for the daily API
+    return []; 
   }
 
   try {
-    // Using /forecast/daily endpoint (available on free tier, requires lat/lon, cnt for days)
     const forecastResponse = await fetch(`${BASE_URL}/forecast/daily?lat=${coords.lat}&lon=${coords.lon}&cnt=7&appid=${OPENWEATHERMAP_API_KEY}&units=metric`);
 
     if (!forecastResponse.ok) {
       console.error(`Forecast API error for ${coords.name}, ${coords.country}: ${forecastResponse.status} ${forecastResponse.statusText}`);
+      const errorBody = await forecastResponse.text();
+      console.error('Forecast error body:', errorBody);
       return [];
     }
     
     const forecastData: OpenWeatherDailyForecastResponse = await forecastResponse.json();
     
     if (!forecastData.list || forecastData.list.length === 0) {
-        console.warn("Forecast data list is empty or not in expected format.");
+        console.warn("Forecast data list is empty or not in expected format. Raw data:", forecastData);
         return [];
     }
 
@@ -214,18 +214,18 @@ export async function fetchForecast(locationQuery: string): Promise<ForecastDay[
       const aiHint = conditionText.toLowerCase().split(' ').slice(0, 2).join(' ') || 'weather';
 
       return {
-        day: date.toLocaleDateString('en-US', { weekday: 'long' }), // Full day name
+        day: date.toLocaleDateString('en-US', { weekday: 'long' }), 
         icon: mapOpenWeatherIconToLucide(dayData.weather[0]?.icon),
         minTemp: Math.round(dayData.temp.min),
         maxTemp: Math.round(dayData.temp.max),
-        wind: Math.round(dayData.wind_speed * 3.6), // m/s to km/h
-        rainChance: Math.round((dayData.pop || 0) * 100), // pop is Probability of Precipitation
+        wind: Math.round(dayData.wind_speed * 3.6), 
+        rainChance: Math.round((dayData.pop || 0) * 100), 
         humidity: dayData.humidity,
-        conditionText: dayData.weather[0]?.description || conditionText, // Use description if available, else main
+        conditionText: dayData.weather[0]?.description || conditionText, 
         landscapeUrl: `https://placehold.co/300x200.png?text=${encodeURIComponent(conditionText.replace(/\s/g, '+'))}`,
         dataAiHint: aiHint,
       };
-    }).slice(0, 7); // Ensure only 7 days
+    }).slice(0, 7); 
 
   } catch (error) {
     console.error('Error fetching forecast:', error);
