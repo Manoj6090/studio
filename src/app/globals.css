@@ -130,7 +130,10 @@ body {
   height: 100%;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  @apply rounded-lg border bg-card text-card-foreground p-4 flex flex-col items-center justify-center;
+  @apply rounded-lg border text-card-foreground shadow-md overflow-hidden;
+  /* bg-card/80 backdrop-blur-sm is applied directly in ForecastCard.tsx for better control */
+  /* p-4 is removed to allow granular padding inside the card faces */
+  /* flex flex-col items-center justify-center is removed for more flexible internal layout */
 }
 .flip-card-back {
   transform: rotateY(180deg);
