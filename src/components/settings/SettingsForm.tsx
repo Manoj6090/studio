@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -34,6 +35,7 @@ export function SettingsForm() {
   const [settings, setSettings] = useState<Settings>(initialSettings);
   const [newLocation, setNewLocation] = useState('');
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     // Load settings from localStorage if available
@@ -64,10 +66,11 @@ export function SettingsForm() {
       title: "Settings Saved",
       description: "Your preferences have been updated.",
     });
+    router.push('/dashboard');
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto shadow-lg">
+    <Card className="w-full max-w-2xl mx-auto shadow-lg" suppressHydrationWarning>
       <CardHeader>
         <CardTitle>Settings</CardTitle>
         <CardDescription>Customize your WeatherWise experience.</CardDescription>

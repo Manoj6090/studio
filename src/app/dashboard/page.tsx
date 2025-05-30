@@ -9,8 +9,9 @@ import { ForecastList } from '@/components/weather/ForecastList';
 import WeatherBackground from '@/components/weather/WeatherBackground';
 import { mockCurrentWeather, mockForecast, type CurrentWeather, type ForecastDay } from '@/lib/weather-utils';
 import { fetchCurrentWeather, fetchForecast } from '@/services/weather-service';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle, X } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 // Wrapper component to handle useSearchParams, as DashboardPage itself cannot be in Suspense directly
 function DashboardPageContent() {
@@ -106,11 +107,17 @@ function DashboardPageContent() {
       <div className="container mx-auto px-4 py-8 relative z-10 space-y-8">
         {error && (
            <Card className="bg-destructive/15 border-destructive text-destructive-foreground shadow-md">
-            <CardHeader className="flex flex-row items-center space-x-2 pb-2 pt-3">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
-              <CardTitle className="text-lg">
-                Weather Data Error
-              </CardTitle>
+            <CardHeader className="flex flex-row items-start justify-between pb-2 pt-3">
+              <div className="flex items-center space-x-2">
+                <AlertTriangle className="h-5 w-5 text-destructive" />
+                <CardTitle className="text-lg">
+                  Weather Data Error
+                </CardTitle>
+              </div>
+              <Button variant="ghost" size="icon" className="h-6 w-6 -mr-2 -mt-1 text-destructive hover:bg-destructive/20" onClick={() => setError(null)}>
+                <X className="h-4 w-4" />
+                <span className="sr-only">Close</span>
+              </Button>
             </CardHeader>
             <CardContent className="pb-3">
               <p className="text-sm">{error}</p>
