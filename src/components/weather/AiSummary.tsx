@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { generateWeatherSummary, type GenerateWeatherSummaryOutput } from '@/ai/flows/generate-weather-summary';
 import { getAIDataInput, type CurrentWeather, type ForecastDay } from '@/lib/weather-utils';
 import WeatherIconPicker from '@/components/icons/WeatherIconPicker';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react'; // Added Sparkles
 
 interface AiSummaryProps {
   currentWeather: CurrentWeather;
@@ -55,10 +56,10 @@ export function AiSummary({ currentWeather, forecast }: AiSummaryProps) {
 
 
   return (
-    <Card className="w-full shadow-lg backdrop-blur-sm bg-card/80">
+    <Card className="w-full shadow-lg backdrop-blur-sm bg-card/80 transform transition-transform duration-300 ease-in-out hover:scale-[1.02] hover:shadow-xl">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <WeatherIconPicker iconName="sparkles" className="w-6 h-6 text-accent" /> {/* Assuming you add 'sparkles' to WeatherIconPicker or use an existing one */}
+          <Sparkles className="w-6 h-6 text-accent" />
           AI Weather Wise-dom
         </CardTitle>
         <CardDescription>A smart summary of your weather.</CardDescription>
@@ -91,8 +92,3 @@ export function AiSummary({ currentWeather, forecast }: AiSummaryProps) {
     </Card>
   );
 }
-
-// Helper for WeatherIconPicker to have 'sparkles' or similar
-// Add to WeatherIconPicker.tsx:
-// case 'sparkles': return <Sparkles className={combinedClassName} {...props} />; // (Import Sparkles from lucide-react)
-// For now, it will default to Sun.

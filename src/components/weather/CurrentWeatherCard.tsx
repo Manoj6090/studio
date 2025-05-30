@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -10,7 +11,7 @@ interface CurrentWeatherCardProps {
 
 export function CurrentWeatherCard({ weather }: CurrentWeatherCardProps) {
   return (
-    <Card className="w-full max-w-md shadow-lg backdrop-blur-sm bg-card/80">
+    <Card className="w-full max-w-md shadow-lg backdrop-blur-sm bg-card/80 transform transition-transform duration-300 ease-in-out hover:scale-[1.02] hover:shadow-xl">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <div>

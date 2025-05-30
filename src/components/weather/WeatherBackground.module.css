@@ -140,3 +140,43 @@
     transform: translateX(calc(100vw + 400px)) scale(var(--cloud-scale, 1)); 
   }
 }
+
+.fogOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: hsl(var(--foreground) / 0.1); /* Use foreground for a misty/greyish feel */
+  pointer-events: none; /* Ensure it doesn't block interactions */
+  animation: slowDrift 45s linear infinite alternate;
+}
+
+@keyframes slowDrift {
+  0% { opacity: 0.2; transform: translateX(-5%) translateY(-2%); }
+  25% { opacity: 0.4; transform: translateX(0%) translateY(0%); }
+  50% { opacity: 0.3; transform: translateX(5%) translateY(2%); }
+  75% { opacity: 0.4; transform: translateX(0%) translateY(-2%); }
+  100% { opacity: 0.2; transform: translateX(-5%) translateY(0%); }
+}
+
+.lightningFlash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: white;
+  opacity: 0;
+  pointer-events: none;
+  animation: flash 6s steps(1, end) infinite; /* Adjust timing as needed */
+  animation-delay: 2s; /* Stagger flashes */
+}
+
+@keyframes flash {
+  0%, 98.8%, 100% { opacity: 0; }
+  99% { opacity: 0.9; } /* Bright, quick flash */
+  99.2% { opacity: 0; }
+  99.4% { opacity: 0.7; } /* Slightly dimmer, quick follow-up */
+  99.6% { opacity: 0; }
+}
