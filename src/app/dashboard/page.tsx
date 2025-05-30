@@ -86,6 +86,25 @@ function DashboardPageContent() {
     fetchWeatherData(currentLocation);
   }, [currentLocation, fetchWeatherData]);
 
+  // Auto-refresh weather data every 60 seconds
+  useEffect(() => {
+    if (!currentLocation) return;
+
+    console.log(`Setting up auto-refresh for ${currentLocation} every 60 seconds.`);
+    const intervalId = setInterval(() => {
+      console.log(`Auto-refreshing weather data for ${currentLocation}...`);
+      fetchWeatherData(currentLocation);
+    }, 60000); // 60000 milliseconds = 60 seconds
+
+    // Cleanup function to clear the interval when the component unmounts
+    // or when currentLocation or fetchWeatherData changes
+    return () => {
+      console.log(`Clearing auto-refresh interval for ${currentLocation}.`);
+      clearInterval(intervalId);
+    };
+  }, [currentLocation, fetchWeatherData]);
+
+
   const effectiveCurrentWeather = currentWeather || mockCurrentWeather;
   const effectiveForecast = forecast.length > 0 ? forecast : mockForecast;
   // Use the main weather condition (e.g., "Rain", "Clouds") for background
