@@ -38,7 +38,7 @@ function DashboardPageContent() {
   const fetchWeatherData = useCallback(async (loc: string) => {
     if (!loc) return;
 
-    console.log(`Fetching weather data for: ${loc}`);
+    console.log(`[${new Date().toLocaleTimeString()}] Attempting to fetch weather data for: ${loc}`);
     setLoading(true);
     setError(null); 
 
@@ -53,32 +53,41 @@ function DashboardPageContent() {
 
       if (current) {
         setCurrentWeather(current);
+        console.log(`[${new Date().toLocaleTimeString()}] Successfully fetched current weather for ${loc}.`);
       } else {
         currentErrorMessage = `Could not fetch current weather for ${loc}.`;
         setCurrentWeather(mockCurrentWeather); 
+        console.warn(`[${new Date().toLocaleTimeString()}] Failed to fetch current weather for ${loc}. Using mock data.`);
       }
 
       if (forecastData && forecastData.length > 0) {
         setForecast(forecastData);
+        console.log(`[${new Date().toLocaleTimeString()}] Successfully fetched forecast for ${loc}.`);
       } else {
         forecastErrorMessage = `Could not fetch forecast for ${loc}.`;
         setForecast(mockForecast); 
+        console.warn(`[${new Date().toLocaleTimeString()}] Failed to fetch forecast for ${loc}. Using mock data.`);
       }
 
       const errorMessages = [currentErrorMessage, forecastErrorMessage].filter(Boolean);
       if (errorMessages.length > 0) {
-         setError(`${errorMessages.join(' ')} Displaying sample data as a fallback.`);
+         const fullErrorMsg = `${errorMessages.join(' ')} Displaying sample data as a fallback.`;
+         setError(fullErrorMsg);
+         console.error(`[${new Date().toLocaleTimeString()}] Error(s) during weather fetch: ${fullErrorMsg}`);
       } else {
         setError(null); 
+        console.log(`[${new Date().toLocaleTimeString()}] All weather data fetched successfully for ${loc}.`);
       }
 
     } catch (err) {
-      console.error("Error fetching weather data:", err);
-      setError(`Failed to fetch weather data for ${loc}. Displaying sample data.`);
+      const errorMsg = `Failed to fetch weather data for ${loc}. Displaying sample data. Error: ${err instanceof Error ? err.message : String(err)}`;
+      console.error(`[${new Date().toLocaleTimeString()}] Critical error in fetchWeatherData:`, err);
+      setError(errorMsg);
       setCurrentWeather(mockCurrentWeather);
       setForecast(mockForecast);
     } finally {
       setLoading(false);
+      console.log(`[${new Date().toLocaleTimeString()}] Finished weather data fetch attempt for ${loc}. Loading set to false.`);
     }
   }, [setCurrentWeather, setForecast, setLoading, setError]); 
 
@@ -96,8 +105,6 @@ function DashboardPageContent() {
       fetchWeatherData(currentLocation);
     }, 60000); // 60000 milliseconds = 60 seconds
 
-    // Cleanup function to clear the interval when the component unmounts
-    // or when currentLocation or fetchWeatherData changes
     return () => {
       console.log(`Clearing auto-refresh interval for ${currentLocation}.`);
       clearInterval(intervalId);
@@ -107,7 +114,6 @@ function DashboardPageContent() {
 
   const effectiveCurrentWeather = currentWeather || mockCurrentWeather;
   const effectiveForecast = forecast.length > 0 ? forecast : mockForecast;
-  // Use the main weather condition (e.g., "Rain", "Clouds") for background
   const backgroundCondition = (currentWeather?.condition || mockCurrentWeather.condition || "clear").toLowerCase();
 
 
