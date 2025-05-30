@@ -5,9 +5,8 @@ import next from '@genkit-ai/next'; // Import as default
 
 export const ai = genkit({
   plugins: [
-    next, // Use the default export directly as the plugin object
+    next(), // Call 'next' as a function, assuming it's a plugin factory
     googleAI()
   ],
   model: 'googleai/gemini-2.0-flash',
 });
-
