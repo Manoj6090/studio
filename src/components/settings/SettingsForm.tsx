@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -77,9 +78,10 @@ export function SettingsForm() {
           <Select
             value={settings.tempUnit}
             onValueChange={(value: 'C' | 'F') => handleSettingChange('tempUnit', value)}
+            suppressHydrationWarning
           >
-            <SelectTrigger id="tempUnit">
-              <SelectValue placeholder="Select unit" />
+            <SelectTrigger id="tempUnit" suppressHydrationWarning>
+              <SelectValue placeholder="Select unit" suppressHydrationWarning />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="C">Celsius (°C)</SelectItem>
@@ -93,9 +95,10 @@ export function SettingsForm() {
            <Select
             value={settings.timeFormat}
             onValueChange={(value: '12h' | '24h') => handleSettingChange('timeFormat', value)}
+            suppressHydrationWarning
           >
-            <SelectTrigger id="timeFormat">
-              <SelectValue placeholder="Select format" />
+            <SelectTrigger id="timeFormat" suppressHydrationWarning>
+              <SelectValue placeholder="Select format" suppressHydrationWarning />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="12h">12-hour</SelectItem>
@@ -115,6 +118,7 @@ export function SettingsForm() {
             id="enableSounds"
             checked={settings.enableSounds}
             onCheckedChange={(checked) => handleSettingChange('enableSounds', checked)}
+            suppressHydrationWarning
           />
         </div>
         
@@ -129,6 +133,7 @@ export function SettingsForm() {
             id="enableAiTips"
             checked={settings.enableAiTips}
             onCheckedChange={(checked) => handleSettingChange('enableAiTips', checked)}
+            suppressHydrationWarning
           />
         </div>
 
@@ -137,7 +142,7 @@ export function SettingsForm() {
           {settings.savedLocations.map(loc => (
             <div key={loc.id} className="flex items-center justify-between p-2 border rounded-md">
               <span>{loc.name}</span>
-              <Button variant="ghost" size="icon" onClick={() => handleRemoveLocation(loc.id)}>
+              <Button variant="ghost" size="icon" onClick={() => handleRemoveLocation(loc.id)} suppressHydrationWarning>
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>
@@ -147,14 +152,15 @@ export function SettingsForm() {
               placeholder="Add new location" 
               value={newLocation}
               onChange={(e) => setNewLocation(e.target.value)}
+              suppressHydrationWarning
             />
-            <Button onClick={handleAddLocation} size="icon">
+            <Button onClick={handleAddLocation} size="icon" suppressHydrationWarning>
               <PlusCircle className="h-5 w-5" />
             </Button>
           </div>
         </div>
         
-        <Button onClick={handleSaveChanges} className="w-full sm:w-auto">Save Changes</Button>
+        <Button onClick={handleSaveChanges} className="w-full sm:w-auto" suppressHydrationWarning>Save Changes</Button>
       </CardContent>
     </Card>
   );
