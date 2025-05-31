@@ -85,14 +85,14 @@ async function getCoordinates(locationQuery: string): Promise<{ lat: number; lon
     console.error('[WeatherService] OpenWeatherMap API key is NOT SET in .env file.');
     return null;
   }
-  console.log(`[WeatherService] API Key loaded (first 5 chars): ${OPENWEATHERMAP_API_KEY.substring(0, 5)}...`);
+  // console.log(`[WeatherService] API Key loaded (first 5 chars): ${OPENWEATHERMAP_API_KEY.substring(0, 5)}...`); // Reduced verbosity
 
   const geoApiUrl = `${GEO_URL}/direct?q=${encodeURIComponent(locationQuery)}&limit=1&appid=${OPENWEATHERMAP_API_KEY}`;
   console.log(`[WeatherService] Fetching coordinates for "${locationQuery}" from URL: ${geoApiUrl}`);
 
   try {
     const response = await fetch(geoApiUrl);
-    const responseText = await response.text(); // Read text first for better error logging
+    const responseText = await response.text(); 
 
     if (!response.ok) {
       console.error(`[WeatherService] Geocoding API error for "${locationQuery}": ${response.status} ${response.statusText}`);
@@ -102,7 +102,7 @@ async function getCoordinates(locationQuery: string): Promise<{ lat: number; lon
 
     const data: GeoDirectResponse[] = JSON.parse(responseText);
     if (data && data.length > 0) {
-      console.log(`[WeatherService] Geocoding successful for "${locationQuery}": Lat ${data[0].lat}, Lon ${data[0].lon}`);
+      console.log(`[WeatherService] Geocoding successful for "${locationQuery}": Lat ${data[0].lat}, Lon ${data[0].lon}, Name: ${data[0].name}`);
       return { lat: data[0].lat, lon: data[0].lon, name: data[0].name, country: data[0].country };
     }
     console.warn(`[WeatherService] No coordinates found for "${locationQuery}". Response data:`, data);
@@ -115,7 +115,6 @@ async function getCoordinates(locationQuery: string): Promise<{ lat: number; lon
 
 export async function fetchCurrentWeather(locationQuery: string): Promise<CurrentWeather | null> {
   if (!OPENWEATHERMAP_API_KEY) {
-    // Already logged in getCoordinates, but good to have a check here too.
     console.error('[WeatherService] fetchCurrentWeather: API key not set.');
     return null;
   }
@@ -131,26 +130,26 @@ export async function fetchCurrentWeather(locationQuery: string): Promise<Curren
     console.log(`[WeatherService] Fetching current weather for ${effectiveLocationName} (coords) from URL: ${currentWeatherDataUrl}`);
     try {
       const response = await fetch(currentWeatherDataUrl);
-      const responseText = await response.text(); // Read text first
+      const responseText = await response.text(); 
 
       if (response.ok) {
         const parsedData = JSON.parse(responseText) as OpenWeatherCurrentResponse;
         if (parsedData.cod === 200) {
           apiResponse = parsedData;
-          console.log(`[WeatherService] Current weather fetched successfully for ${effectiveLocationName} (coords).`);
+          console.log(`[WeatherService] Current weather fetched successfully for ${effectiveLocationName}. API Response Name: ${parsedData.name}`);
         } else {
-          console.error(`[WeatherService] Current weather API returned error code ${parsedData.cod} for ${effectiveLocationName} (coords). Response:`, parsedData);
+          console.error(`[WeatherService] Current weather API returned error code ${parsedData.cod} for ${effectiveLocationName}. Response:`, parsedData);
         }
       } else {
-        console.error(`[WeatherService] Current weather API HTTP error for ${effectiveLocationName} (coords): ${response.status} ${response.statusText}`);
-        console.error('[WeatherService] Current weather error body (coords):', responseText);
+        console.error(`[WeatherService] Current weather API HTTP error for ${effectiveLocationName}: ${response.status} ${response.statusText}`);
+        console.error('[WeatherService] Current weather error body:', responseText);
       }
     } catch (error) {
       console.error(`[WeatherService] Exception fetching current weather by coords for ${effectiveLocationName}:`, error);
     }
   } else {
      console.warn(`[WeatherService] Could not get coordinates for "${locationQuery}", cannot fetch current weather.`);
-     return null; // If geocoding fails, don't attempt city name search as it's less reliable
+     return null;
   }
 
 
@@ -160,11 +159,10 @@ export async function fetchCurrentWeather(locationQuery: string): Promise<Curren
   }
 
   let rainChance = 0;
-  // Simplified rain chance logic, POP from forecast is more reliable
   if (apiResponse.weather[0]?.main === 'Rain' || apiResponse.weather[0]?.main === 'Drizzle' || apiResponse.weather[0]?.main === 'Thunderstorm') {
-     rainChance = apiResponse.clouds?.all || 50; // Estimate based on cloud cover
+     rainChance = apiResponse.clouds?.all || 50; 
   } else {
-    rainChance = Math.round((apiResponse.clouds?.all || 0) * 0.2); // Lower chance if not actively raining
+    rainChance = Math.round((apiResponse.clouds?.all || 0) * 0.2); 
   }
 
   return {
@@ -172,11 +170,11 @@ export async function fetchCurrentWeather(locationQuery: string): Promise<Curren
     condition: apiResponse.weather[0]?.main || 'N/A',
     description: apiResponse.weather[0]?.description || 'N/A',
     feelsLike: Math.round(apiResponse.main.feels_like),
-    windSpeed: Math.round(apiResponse.wind.speed * 3.6), // m/s to km/h
+    windSpeed: Math.round(apiResponse.wind.speed * 3.6), 
     humidity: apiResponse.main.humidity,
     rainChance: rainChance,
     icon: mapOpenWeatherIconToLucide(apiResponse.weather[0]?.icon),
-    location: effectiveLocationName, // Use the name from geocoding if available
+    location: effectiveLocationName,
   };
 }
 
@@ -191,7 +189,7 @@ export async function fetchForecast(locationQuery: string): Promise<ForecastDay[
     return [];
   }
 
-  const forecastApiUrl = `${BASE_URL}/forecast?lat=${coords.lat}&lon=${coords.lon}&appid=${OPENWEATHERMAP_API_KEY}&units=metric`; // Fetches 5-day/3-hour data
+  const forecastApiUrl = `${BASE_URL}/forecast?lat=${coords.lat}&lon=${coords.lon}&appid=${OPENWEATHERMAP_API_KEY}&units=metric`;
   console.log(`[WeatherService] Fetching forecast for ${coords.name}, ${coords.country} from URL: ${forecastApiUrl}`);
 
   try {
@@ -212,10 +210,10 @@ export async function fetchForecast(locationQuery: string): Promise<ForecastDay[
       return [];
     }
     
-    console.log(`[WeatherService] Forecast data fetched successfully for ${coords.name}, ${coords.country}. Processing...`);
+    console.log(`[WeatherService] Forecast raw data for ${coords.name}, ${coords.country}: API reported ${forecastData.cnt} items in list. City: ${forecastData.city.name}`);
 
     if (!forecastData.list || forecastData.list.length === 0) {
-      console.warn("[WeatherService] Forecast data list is empty. Raw data:", forecastData);
+      console.warn("[WeatherService] Forecast data list from API is empty. Raw data:", forecastData);
       return [];
     }
 
@@ -225,7 +223,7 @@ export async function fetchForecast(locationQuery: string): Promise<ForecastDay[
         maxTemp: number,
         totalHumidity: number,
         maxWindSpeed: number,
-        maxPop: number // Max probability of precipitation for the day
+        maxPop: number 
     } } = {};
 
     forecastData.list.forEach(item => {
@@ -269,20 +267,22 @@ export async function fetchForecast(locationQuery: string): Promise<ForecastDay[
         minTemp: Math.round(dayAggregates.minTemp),
         maxTemp: Math.round(dayAggregates.maxTemp),
         wind: Math.round(dayAggregates.maxWindSpeed * 3.6), 
-        rainChance: Math.round(dayAggregates.maxPop * 100), // Use PoP for rain chance
+        rainChance: Math.round(dayAggregates.maxPop * 100), 
         humidity: Math.round(avgHumidity),
         conditionText: conditionText,
-        landscapeUrl: `https://placehold.co/300x200.png`, // Removed text from placeholder
+        landscapeUrl: `https://placehold.co/300x200.png`, 
         dataAiHint: aiHint,
       };
     }).filter(item => item !== null) as ForecastDay[];
     
-    console.log(`[WeatherService] Processed ${processedForecast.length} forecast days for ${coords.name}, ${coords.country}.`);
-    return processedForecast.slice(0, 7);
+    // Log the names of the days being returned
+    const processedDayNames = processedForecast.map(f => f.day);
+    console.log(`[WeatherService] Processed ${processedForecast.length} forecast days for ${coords.name}, ${coords.country}. Days: [${processedDayNames.join(', ')}]`);
+    
+    return processedForecast; // Return all processed days; API typically gives 5-6 distinct days.
 
   } catch (error) {
     console.error('[WeatherService] Exception during forecast fetching or processing:', error);
     return [];
   }
 }
-    

@@ -62,11 +62,11 @@ function DashboardPageContent() {
 
       if (forecastData && forecastData.length > 0) {
         setForecast(forecastData);
-        console.log(`[${new Date().toLocaleTimeString()}] Successfully fetched forecast for ${loc}.`);
+        console.log(`[${new Date().toLocaleTimeString()}] Successfully fetched ${forecastData.length} forecast days for ${loc}.`);
       } else {
         forecastErrorMessage = `Could not fetch forecast for ${loc}.`;
         setForecast(mockForecast); 
-        console.warn(`[${new Date().toLocaleTimeString()}] Failed to fetch forecast for ${loc}. Using mock data.`);
+        console.warn(`[${new Date().toLocaleTimeString()}] Failed to fetch forecast for ${loc}. Using mock data (mock has ${mockForecast.length} days).`);
       }
 
       const errorMessages = [currentErrorMessage, forecastErrorMessage].filter(Boolean);
@@ -115,6 +115,8 @@ function DashboardPageContent() {
   const effectiveCurrentWeather = currentWeather || mockCurrentWeather;
   const effectiveForecast = forecast.length > 0 ? forecast : mockForecast;
   const backgroundCondition = (currentWeather?.condition || mockCurrentWeather.condition || "clear").toLowerCase();
+
+  console.log(`[DashboardPageContent] Rendering with ${effectiveForecast.length} days for ForecastList. Location: ${currentLocation}.`);
 
 
   if (loading && !currentWeather && forecast.length === 0) {
