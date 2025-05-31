@@ -3,7 +3,7 @@
 
 import type { ForecastDay } from '@/lib/weather-utils';
 import WeatherIconPicker from '@/components/icons/WeatherIconPicker';
-import { Wind, Droplets, CloudRain } from 'lucide-react';
+import { Wind, Droplets, Umbrella } from 'lucide-react'; // Changed CloudRain to Umbrella
 
 interface ForecastCardProps {
   dayForecast: ForecastDay;
@@ -12,21 +12,21 @@ interface ForecastCardProps {
 const getCardStyle = (condition: string): string => {
   const cond = condition.toLowerCase();
   if (cond.includes('sun') || cond.includes('clear')) {
-    return 'bg-yellow-400/20 backdrop-blur-sm border-yellow-500/50';
+    return 'bg-primary/10 border-primary/30';
   }
   if (cond.includes('rain') || cond.includes('drizzle')) {
-    return 'bg-blue-400/20 backdrop-blur-sm border-blue-500/50';
+    return 'bg-accent/10 border-accent/30';
   }
   if (cond.includes('cloud')) {
-    return 'bg-slate-400/20 backdrop-blur-sm border-slate-500/50';
+    return 'bg-secondary/30 border-secondary/50';
   }
   if (cond.includes('snow')) {
-    return 'bg-sky-300/20 backdrop-blur-sm border-sky-400/50';
+    return 'bg-muted/20 border-foreground/20';
   }
   if (cond.includes('thunder')) {
-    return 'bg-purple-400/20 backdrop-blur-sm border-purple-500/50';
+    return 'bg-destructive/10 border-destructive/30';
   }
-  return 'bg-card/80 backdrop-blur-sm border-border'; // Default
+  return 'bg-card/80 border-border'; // Default
 };
 
 
@@ -67,7 +67,7 @@ export function ForecastCard({ dayForecast }: ForecastCardProps) {
             </div>
             <div className="flex items-center justify-between">
               <span className="flex items-center">
-                 <WeatherIconPicker iconName="CloudRain" className="w-3 h-3 mr-1.5 text-primary" /> Rain: 
+                 <Umbrella className="w-3 h-3 mr-1.5 text-primary" /> Rain: 
               </span>
               <span>{dayForecast.rainChance}%</span>
             </div>
@@ -78,3 +78,4 @@ export function ForecastCard({ dayForecast }: ForecastCardProps) {
     </div>
   );
 }
+

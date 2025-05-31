@@ -40,13 +40,13 @@ export const mockCurrentWeather: CurrentWeather = {
 };
 
 export const mockForecast: ForecastDay[] = [
-  { day: "Monday", icon: "CloudSun", minTemp: 15, maxTemp: 22, wind: 12, rainChance: 10, humidity: 65, conditionText: "Partly Cloudy", landscapeUrl: "https://placehold.co/300x200.png?text=Partly+Cloudy", dataAiHint: "partly cloudy" },
-  { day: "Tuesday", icon: "Sun", minTemp: 16, maxTemp: 25, wind: 10, rainChance: 5, humidity: 60, conditionText: "Sunny", landscapeUrl: "https://placehold.co/300x200.png?text=Sunny+Day", dataAiHint: "sunny day" },
-  { day: "Wednesday", icon: "CloudRain", minTemp: 14, maxTemp: 20, wind: 18, rainChance: 60, humidity: 75, conditionText: "Light Rain", landscapeUrl: "https://placehold.co/300x200.png?text=Light+Rain", dataAiHint: "light rain" },
-  { day: "Thursday", icon: "Cloud", minTemp: 15, maxTemp: 21, wind: 14, rainChance: 30, humidity: 70, conditionText: "Cloudy", landscapeUrl: "https://placehold.co/300x200.png?text=Cloudy+Sky", dataAiHint: "cloudy sky" },
-  { day: "Friday", icon: "CloudLightning", minTemp: 17, maxTemp: 24, wind: 20, rainChance: 40, humidity: 68, conditionText: "Thunderstorm", landscapeUrl: "https://placehold.co/300x200.png?text=Thunderstorm", dataAiHint: "thunderstorm" },
-  { day: "Saturday", icon: "Sun", minTemp: 18, maxTemp: 26, wind: 12, rainChance: 10, humidity: 62, conditionText: "Mostly Sunny", landscapeUrl: "https://placehold.co/300x200.png?text=Mostly+Sunny", dataAiHint: "mostly sunny" },
-  { day: "Sunday", icon: "CloudDrizzle", minTemp: 16, maxTemp: 23, wind: 15, rainChance: 50, humidity: 72, conditionText: "Drizzle", landscapeUrl: "https://placehold.co/300x200.png?text=Drizzle", dataAiHint: "drizzle" },
+  { day: "Monday", icon: "CloudSun", minTemp: 15, maxTemp: 22, wind: 12, rainChance: 10, humidity: 65, conditionText: "Partly Cloudy", landscapeUrl: "https://placehold.co/300x200.png", dataAiHint: "partly cloudy" },
+  { day: "Tuesday", icon: "Sun", minTemp: 16, maxTemp: 25, wind: 10, rainChance: 5, humidity: 60, conditionText: "Sunny", landscapeUrl: "https://placehold.co/300x200.png", dataAiHint: "sunny day" },
+  { day: "Wednesday", icon: "CloudRain", minTemp: 14, maxTemp: 20, wind: 18, rainChance: 60, humidity: 75, conditionText: "Light Rain", landscapeUrl: "https://placehold.co/300x200.png", dataAiHint: "light rain" },
+  { day: "Thursday", icon: "Cloud", minTemp: 15, maxTemp: 21, wind: 14, rainChance: 30, humidity: 70, conditionText: "Cloudy", landscapeUrl: "https://placehold.co/300x200.png", dataAiHint: "cloudy sky" },
+  { day: "Friday", icon: "CloudLightning", minTemp: 17, maxTemp: 24, wind: 20, rainChance: 40, humidity: 68, conditionText: "Thunderstorm", landscapeUrl: "https://placehold.co/300x200.png", dataAiHint: "thunderstorm" },
+  { day: "Saturday", icon: "Sun", minTemp: 18, maxTemp: 26, wind: 12, rainChance: 10, humidity: 62, conditionText: "Mostly Sunny", landscapeUrl: "https://placehold.co/300x200.png", dataAiHint: "mostly sunny" },
+  { day: "Sunday", icon: "CloudDrizzle", minTemp: 16, maxTemp: 23, wind: 15, rainChance: 50, humidity: 72, conditionText: "Drizzle", landscapeUrl: "https://placehold.co/300x200.png", dataAiHint: "drizzle" },
 ];
 
 
@@ -107,3 +107,4 @@ export function mapOpenWeatherIconToLucide(iconCode: string | undefined): string
       return 'Sun'; // Fallback for any unknown codes
   }
 }
+
