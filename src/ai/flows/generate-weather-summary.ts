@@ -35,8 +35,8 @@ const GenerateWeatherSummaryInputSchema = z.object({
 export type GenerateWeatherSummaryInput = z.infer<typeof GenerateWeatherSummaryInputSchema>;
 
 const GenerateWeatherSummaryOutputSchema = z.object({
-  summary: z.string().describe('A concise and engaging AI-generated summary of the current weather conditions and forecast.'),
-  umbrellaEmojiNeeded: z.boolean().describe('If an umbrella emoji is warranted in the weather summary'),
+  summary: z.string().describe('A concise, engaging, factually accurate, and well-written AI-generated summary of the current weather conditions and forecast, with correct spelling and grammar.'),
+  umbrellaEmojiNeeded: z.boolean().describe('If an umbrella emoji is warranted in the weather summary based on rain chance and current conditions.'),
 });
 export type GenerateWeatherSummaryOutput = z.infer<typeof GenerateWeatherSummaryOutputSchema>;
 
@@ -48,7 +48,7 @@ const prompt = ai.definePrompt({
   name: 'generateWeatherSummaryPrompt',
   input: {schema: GenerateWeatherSummaryInputSchema},
   output: {schema: GenerateWeatherSummaryOutputSchema},
-  prompt: `You are a helpful weather assistant. You generate concise and engaging summaries of the weather for users.
+  prompt: `You are a helpful and meticulous weather assistant. You generate concise, engaging, and factually accurate weather summaries for users.
 
   Current Conditions for {{location}}:
   Temperature: {{currentConditions.temperature}}°C
@@ -63,7 +63,9 @@ const prompt = ai.definePrompt({
   {{day}}: Min {{minTemperature}}°C, Max {{maxTemperature}}°C, {{condition}}
   {{/each}}
 
-  Based on this information, generate a short, engaging, and helpful weather summary for the user. Also, determine if an umbrella emoji should be shown to the user (set umbrellaEmojiNeeded to true if so).`,
+  Based on this information, generate a short, engaging, helpful, and **factually accurate** weather summary for the user. **Please ensure the summary is well-written, with correct spelling and grammar.** 
+  
+  Also, carefully determine if an umbrella emoji is warranted based on the chance of rain and current conditions (e.g., if it's currently raining or has a high chance of rain soon). Set \`umbrellaEmojiNeeded\` to true if so.`,
 });
 
 const generateWeatherSummaryFlow = ai.defineFlow(
