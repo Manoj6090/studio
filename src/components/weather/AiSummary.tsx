@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input'; // Added Input
+import { Label } from '@/components/ui/label'; // Added Label import
 import { generateWeatherSummary, type GenerateWeatherSummaryOutput } from '@/ai/flows/generate-weather-summary';
 import { getAIDataInput, type CurrentWeather, type ForecastDay } from '@/lib/weather-utils';
 import WeatherIconPicker from '@/components/icons/WeatherIconPicker';
