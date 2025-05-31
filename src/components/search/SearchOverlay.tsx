@@ -22,13 +22,19 @@ const MOCK_SUGGESTIONS = [
   "Berlin, Germany",
   "San Francisco, CA",
   "Sydney, AU",
-  "Moscow, RU"
+  "Moscow, RU",
+  "Delhi, India",
+  "Mumbai, India",
+  "Bangalore, India",
+  "Los Angeles, CA",
+  "Chicago, IL",
+  "Toronto, Canada"
 ];
 
 export function SearchOverlay({ open, onOpenChange, onSearchSubmit }: SearchOverlayProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>(MOCK_SUGGESTIONS);
+  const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
 
   useEffect(() => {
     const storedSearches = localStorage.getItem('weatherwise_recent_searches');
@@ -38,20 +44,21 @@ export function SearchOverlay({ open, onOpenChange, onSearchSubmit }: SearchOver
   }, []);
 
   useEffect(() => {
-    if (searchTerm) {
+    if (searchTerm.trim()) {
+      const lowerSearchTerm = searchTerm.toLowerCase().trim();
       setFilteredSuggestions(
-        MOCK_SUGGESTIONS.filter(s => s.toLowerCase().includes(searchTerm.toLowerCase()))
+        MOCK_SUGGESTIONS.filter(s => s.toLowerCase().includes(lowerSearchTerm))
       );
     } else {
-      // Show recent searches or default suggestions if no search term
-      setFilteredSuggestions(recentSearches.length > 0 ? [] : MOCK_SUGGESTIONS.slice(0,5));
+      setFilteredSuggestions([]); // Clear suggestions if search term is empty or only whitespace
     }
-  }, [searchTerm, recentSearches]);
+  }, [searchTerm]);
 
   const handleSearch = (location: string) => {
     if (!location.trim()) return;
 
-    const updatedSearches = [location, ...recentSearches.filter(s => s.toLowerCase() !== location.toLowerCase())].slice(0, 5);
+    const lowerLocation = location.toLowerCase().trim();
+    const updatedSearches = [location, ...recentSearches.filter(s => s.toLowerCase().trim() !== lowerLocation)].slice(0, 5);
     setRecentSearches(updatedSearches);
     localStorage.setItem('weatherwise_recent_searches', JSON.stringify(updatedSearches));
     
@@ -84,7 +91,8 @@ export function SearchOverlay({ open, onOpenChange, onSearchSubmit }: SearchOver
           </form>
 
           <ScrollArea className="h-[300px]">
-            {searchTerm && filteredSuggestions.length > 0 && (
+            {/* Case 1: User is typing and there are suggestions */}
+            {searchTerm.trim() && filteredSuggestions.length > 0 && (
               <div className="mb-4">
                 <h3 className="text-sm font-medium text-muted-foreground mb-2">Suggestions</h3>
                 <ul className="space-y-1">
@@ -99,7 +107,15 @@ export function SearchOverlay({ open, onOpenChange, onSearchSubmit }: SearchOver
               </div>
             )}
             
-            {!searchTerm && recentSearches.length > 0 && (
+            {/* Case 2: User is typing but no suggestions found */}
+            {searchTerm.trim() && filteredSuggestions.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No suggestions found for &quot;{searchTerm}&quot;.
+              </p>
+            )}
+
+            {/* Case 3: Input is empty and there are recent searches */}
+            {!searchTerm.trim() && recentSearches.length > 0 && (
                <div>
                 <h3 className="text-sm font-medium text-muted-foreground mb-2">Recent Searches</h3>
                 <ul className="space-y-1">
@@ -113,11 +129,10 @@ export function SearchOverlay({ open, onOpenChange, onSearchSubmit }: SearchOver
                 </ul>
               </div>
             )}
-             {!searchTerm && recentSearches.length === 0 && filteredSuggestions.length === 0 &&(
+
+            {/* Case 4: Input is empty and no recent searches */}
+            {!searchTerm.trim() && recentSearches.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-4">No recent searches. Start typing to find a location.</p>
-             )}
-             {searchTerm && filteredSuggestions.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-4">No suggestions found for &quot;{searchTerm}&quot;.</p>
              )}
           </ScrollArea>
         </div>
