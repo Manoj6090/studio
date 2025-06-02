@@ -115,6 +115,7 @@ const weatherChatFlowInstance = ai.defineFlow(
     outputSchema: WeatherChatOutputSchema,
   },
   async (input): Promise<WeatherChatOutput> => {
+    console.log('[weatherChatFlow] Input to AI prompt:', JSON.stringify(input, null, 2)); // Added logging
     try {
       const {output} = await chatPrompt(input);
       if (!output) {
