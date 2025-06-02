@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow for a conversational weather AI bot.
@@ -52,11 +53,22 @@ const weatherChatFlowInstance = ai.defineFlow(
     inputSchema: WeatherChatInputSchema,
     outputSchema: WeatherChatOutputSchema,
   },
-  async (input) => {
-    const {output} = await chatPrompt(input);
-    if (!output) {
-        return { botResponse: "I'm sorry, I couldn't process that request right now. Could you try rephrasing or asking again in a moment?" };
+  async (input): Promise<WeatherChatOutput> => {
+    try {
+      const {output} = await chatPrompt(input);
+      if (!output) {
+          return { botResponse: "I'm sorry, I couldn't process that request right now. Could you try rephrasing or asking again in a moment?" };
+      }
+      return output;
+    } catch (error) {
+      console.error("[weatherChatFlow] Error calling chatPrompt:", error);
+      // Check if the error message indicates a service unavailable or overload error
+      if (error instanceof Error && (error.message.includes('503') || error.message.toLowerCase().includes('overloaded') || error.message.toLowerCase().includes('service unavailable'))) {
+        return { botResponse: "The AI weather assistant is currently experiencing high demand and is temporarily unavailable. Please try again in a few moments." };
+      }
+      // For other errors, return a generic message
+      return { botResponse: "I encountered an unexpected issue trying to get a response. Please try again later." };
     }
-    return output;
   }
 );
+
