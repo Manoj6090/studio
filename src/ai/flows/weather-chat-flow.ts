@@ -13,7 +13,7 @@ import {z} from 'genkit';
 
 const WeatherChatInputSchema = z.object({
   userMessage: z.string().describe("The user's message to the weather chat bot."),
-  location: z.string().optional().describe('Optional: The location context for the chat, e.g., "London, UK".'),
+  location: z.string().optional().describe('Optional: The general location context for the chat, e.g., "London, UK" (derived from the app\'s main view).'),
 });
 export type WeatherChatInput = z.infer<typeof WeatherChatInputSchema>;
 
@@ -34,16 +34,20 @@ const chatPrompt = ai.definePrompt({
 Your primary goal is to provide accurate and concise answers to user questions specifically about weather.
 
 User's message: {{{userMessage}}}
-{{#if location}}
-The user's message may be in relation to the location: {{location}}. Use this location context if the question is location-specific.
-{{else}}
-The user has not specified a location. If the question seems location-specific (e.g., "What's the temperature?"), politely ask for a location. Otherwise, provide a general weather-related answer.
-{{/if}}
+General location context (if available and different from user's message): {{location}}
 
-Please provide a helpful and accurate response.
-If the question is not weather-related, politely state that you can only answer questions about weather.
-Keep your answers focused on weather topics.
-Ensure your responses are grammatically correct and clearly written.
+Instructions for responding:
+1.  **PRIORITY:** Examine the "User's message" ({{{userMessage}}}). If it explicitly states a city, region, or specific place (e.g., "weather in London", "forecast for Chennai", "temperature in Paris tomorrow"), you MUST use THAT specific place from the user's message for your answer. This takes precedence over the "General location context".
+2.  **FALLBACK TO CONTEXT:** If the "User's message" does NOT explicitly state a specific place, AND the question IS location-dependent (e.g., "what's the temperature like?", "will it rain here?"), then:
+    a.  If a "General location context" ({{location}}) is available, use it for your answer.
+    b.  If NO "General location context" is available, politely ask the user to specify a location.
+3.  **GENERAL QUESTIONS:** If the "User's message" is a general weather question not tied to a specific location (e.g., "what causes rainbows?", "explain humidity"), answer it generally without needing a specific location.
+4.  **NON-WEATHER QUESTIONS:** If the question is clearly not related to weather, politely state that you can only answer questions about weather.
+
+Additional Clarifications:
+- If a location mentioned by the user in their message is a major, well-known city (like Chennai, London, New York, Paris, Tokyo, Delhi), assume it refers to the primary city of that name unless the user provides further disambiguating details. Do NOT ask "which [City Name] are you referring to?" for these common major cities.
+- Provide helpful, accurate, and concise weather-related information.
+- Ensure your responses are grammatically correct and clearly written.
 `,
 });
 
