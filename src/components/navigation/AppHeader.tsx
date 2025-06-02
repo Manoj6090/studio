@@ -2,10 +2,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Mountain, Search, Settings, UserCircle, Sun, Moon, CloudFog, LogOut } from 'lucide-react';
+import { Mountain, Search, Settings, Sun, Moon, CloudFog, LogOut, Bot as BotIcon } from 'lucide-react'; // Added BotIcon
 import { Button } from '@/components/ui/button';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
-import { useState, useEffect } from 'react';
+import { ChatPopup } from '@/components/chat/ChatPopup'; // Added ChatPopup import
+import { useState, useEffect, Suspense } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import {
@@ -16,28 +17,24 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 
-export function AppHeader() {
+// Wrapper to ensure ChatPopup (which uses useSearchParams) is within Suspense
+function AppHeaderContent() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false); // State for chat popup
   const router = useRouter();
-  const pathname = usePathname();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  // useEffect only runs on the client, so now we can safely show the UI
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const handleLocationSearch = (newLocation: string) => {
     if (!newLocation.trim()) return;
-
     const params = new URLSearchParams();
     params.set('location', newLocation.trim());
-    
-    // Always navigate to the dashboard page with the new location query
     router.push(`/dashboard?${params.toString()}`);
-    
-    setIsSearchOpen(false); // Close search overlay
+    setIsSearchOpen(false); 
   };
 
   const toggleTheme = () => {
@@ -45,37 +42,36 @@ export function AppHeader() {
   };
 
   if (!mounted) {
-    // Return a placeholder or null to avoid rendering mismatch during hydration
-    // This part of the header contains client-specific logic (theme toggle icon)
     return (
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-2" prefetch={false}>
-            <Mountain className="h-6 w-6 text-primary" />
-            <span className="text-xl font-semibold">WeatherWise</span>
-          </Link>
-          <nav className="flex items-center gap-3">
-            {/* Placeholder for buttons to maintain layout consistency before mount */}
-            <div className="h-10 w-10"></div> 
-            <div className="h-10 w-10"></div>
-            <div className="h-10 w-10"></div>
-            <div className="h-10 w-10"></div>
-          </nav>
-        </div>
-      </header>
+      <div className="container flex h-16 items-center justify-between">
+        <Link href="/dashboard" className="flex items-center gap-2" prefetch={false}>
+          <Mountain className="h-6 w-6 text-primary" />
+          <span className="text-xl font-semibold">WeatherWise</span>
+        </Link>
+        <nav className="flex items-center gap-3">
+          <div className="h-10 w-10"></div> 
+          <div className="h-10 w-10"></div>
+          <div className="h-10 w-10"></div>
+          <div className="h-10 w-10"></div>
+          <div className="h-10 w-10"></div> {/* Placeholder for BotIcon */}
+        </nav>
+      </div>
     );
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <>
       <div className="container flex h-16 items-center justify-between">
         <Link href="/dashboard" className="flex items-center gap-2" prefetch={false}>
-          <Mountain className="h-6 w-6 text-primary" /> {/* Consider changing this to CloudFog as well if it's the main app icon */}
+          <Mountain className="h-6 w-6 text-primary" />
           <span className="text-xl font-semibold">WeatherWise</span>
         </Link>
         <nav className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => setIsSearchOpen(true)} aria-label="Search">
+          <Button variant="ghost" size="icon" onClick={() => setIsSearchOpen(true)} aria-label="Search location">
             <Search className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => setIsChatOpen(true)} aria-label="Open weather chat">
+            <BotIcon className="h-5 w-5" />
           </Button>
           <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
             {resolvedTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -105,6 +101,30 @@ export function AppHeader() {
         onOpenChange={setIsSearchOpen} 
         onSearchSubmit={handleLocationSearch} 
       />
+      {/* ChatPopup is rendered here, its content uses useSearchParams */}
+      <ChatPopup open={isChatOpen} onOpenChange={setIsChatOpen} />
+    </>
+  );
+}
+
+
+export function AppHeader() {
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      {/* Suspense is needed because AppHeaderContent renders ChatPopup which uses useSearchParams */}
+      <Suspense fallback={
+        <div className="container flex h-16 items-center justify-between">
+          <Link href="/dashboard" className="flex items-center gap-2" prefetch={false}>
+            <Mountain className="h-6 w-6 text-primary" />
+            <span className="text-xl font-semibold">WeatherWise</span>
+          </Link>
+          <nav className="flex items-center gap-3">
+            <div className="h-10 w-10"></div> <div className="h-10 w-10"></div> <div className="h-10 w-10"></div> <div className="h-10 w-10"></div> <div className="h-10 w-10"></div>
+          </nav>
+        </div>
+      }>
+        <AppHeaderContent />
+      </Suspense>
     </header>
   );
 }
